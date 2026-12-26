@@ -44,6 +44,20 @@ jobs:
           npx cap add android
           npx cap copy android
 
+      - name: Generate Android launcher icons
+        run: |
+          if [ -f icon.png ]; then
+            sudo apt-get update && sudo apt-get install -y imagemagick
+            for size_dir in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
+              dir="${size_dir%%:*}"
+              px="${size_dir##*:}"
+              mkdir -p "android/app/src/main/res/${dir}"
+              convert icon.png -resize "${px}x${px}!" "android/app/src/main/res/${dir}/ic_launcher.png"
+              convert icon.png -resize "${px}x${px}!" "android/app/src/main/res/${dir}/ic_launcher_round.png"
+              convert icon.png -resize "${px}x${px}!" "android/app/src/main/res/${dir}/ic_launcher_foreground.png"
+            done
+          fi
+
       - name: Build Debug APK
         working-directory: android
         run: |
